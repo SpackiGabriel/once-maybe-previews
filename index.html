@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-direction="bench">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="An interactive, evidence-backed investigation of duplicate payments by Gabriel Spacki.">
+<title>Once, Maybe — Gabriel Spacki</title>
+<link rel="stylesheet" href="story.css">
+<script type="module" src="story.js"></script>
+</head>
+<body>
+<header class="topbar">
+<a class="wordmark" href="index.html">Once, Maybe<span>.</span></a>
+<nav aria-label="Main navigation"><a href="investigation.html#lab">Trace lab</a><a href="evidence/source-index.html">Evidence</a><a class="repo" href="https://github.com/SpackiGabriel/verified-workflows">GitHub <span aria-hidden="true">↗</span></a></nav>
+</header>
+<main>
+<section class="opening" aria-labelledby="headline">
+<div class="intro">
+<div class="byline">An engineering investigation by <a href="https://github.com/SpackiGabriel">Gabriel Spacki</a></div>
+<h1 id="headline">One payment.<br>Two transfers.</h1>
+<p>Two processes see the same pending transfer. Both send it. I reproduced the failure in PostgreSQL, modeled it in TLA+, and tested a corrected protocol.</p>
+<div class="result-pair" aria-label="Observed results in the concurrent execution experiment">
+<div class="result bad"><span>Before · two transfers</span><strong>$200</strong></div><span class="versus" aria-hidden="true">→</span><div class="result good"><span>After · one transfer</span><strong>$100</strong></div>
+</div>
+<div class="intro-actions"><button class="primary" id="hero-play" type="button" disabled>Play the 18-second demo <span aria-hidden="true">▶</span></button><a href="investigation.html#lab">Inspect the traces</a></div>
+<p class="quick-proof"><strong>3</strong> failure scenarios / <strong>60</strong> generated schedules / <strong>49</strong> finite model states</p>
+</div>
+<div class="theatre" id="theatre" data-phase="ready">
+<div class="stage-head"><span class="stage-title">The $100 experiment</span><span id="protocol-name" class="protocol-name">Before → after</span></div>
+<div class="scene" id="scene" role="img" aria-label="One intended transfer can produce two external transfers. A separate corrected execution sends it once.">
+<svg class="wiring" viewBox="0 0 560 290" preserveAspectRatio="none" aria-hidden="true">
+<defs><marker id="tip" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="currentColor"/></marker></defs>
+<path class="wire input-wire" d="M116 145 H153 Q170 145 170 128 V72 H225"/>
+<path class="wire input-wire second-wire" d="M116 145 H153 Q170 145 170 162 V218 H225"/>
+<path class="wire api-wire" d="M335 72 H380 Q396 72 396 88 V145 H444"/>
+<path class="wire worker-wire" d="M335 218 H380 Q396 218 396 202 V145 H444"/>
+<path class="wire outbox-wire" d="M280 105 V183"/>
+<circle class="pulse pulse-api" r="5"><animateMotion dur=".8s" repeatCount="1" begin="indefinite" path="M335 72 H380 Q396 72 396 88 V145 H444"/></circle>
+<circle class="pulse pulse-worker" r="5"><animateMotion dur=".8s" repeatCount="1" begin="indefinite" path="M335 218 H380 Q396 218 396 202 V145 H444"/></circle>
+</svg>
+<div class="node intent"><span>Intent</span><strong>$100</strong><small>One instruction</small></div>
+<div class="node api"><span>API</span><strong id="api-state">Pending</strong><small>Confirmation</small></div>
+<div class="outbox-chip" id="outbox-chip">Durable outbox</div>
+<div class="node worker"><span>Worker</span><strong id="worker-state">Pending</strong><small>Background job</small></div>
+<div class="node provider"><span>Provider</span><strong id="paid">$0</strong><small id="paid-count">0 transfers</small></div>
+<div class="receipt" aria-hidden="true"><span class="coin coin-one">$100</span><span class="coin coin-two">$100</span></div>
+<div class="ledger-indicator"><span>Local ledger</span><strong id="ledger-count">0 entries</strong></div>
+<div class="register" aria-hidden="true">
+<div class="register-head"><span>Provider journal</span><strong id="register-total">$0</strong></div>
+<div class="register-row"><span>01</span><span>External transfer</span><strong class="register-entry" id="register-first">—</strong></div>
+<div class="register-row"><span>02</span><span>External transfer</span><strong class="register-entry" id="register-second">—</strong></div>
+<div class="register-local"><span>Local ledger</span><strong id="register-ledger">0 entries</strong></div>
+<div class="register-status" id="register-status">Waiting for execution</div>
+</div>
+</div>
+<div class="stage-caption"><span id="act-label">Ready to replay</span><p id="event-text">Watch the two executions unfold. No real money moves.</p></div>
+<div class="transport">
+<button id="story-play" type="button" disabled aria-label="Play experiment">▶ <span>Play experiment</span></button><button id="story-back" type="button" disabled aria-label="Previous event">←</button><button id="story-next" type="button" disabled aria-label="Next event">→</button><label class="progress"><span class="sr-only">Experiment event</span><input type="range" min="0" max="1" value="0" id="story-scrub" disabled></label><span id="event-count">0 / 0</span>
+</div>
+<div class="stage-foot"><span>Two separate recorded runs · time compressed</span><a href="evidence/implementation.json">Raw trace ↗</a></div>
+<p class="sr-only" id="announcement" aria-live="polite"></p>
+<noscript><p>The interactive replay requires JavaScript. The observed before/after results and source are available above.</p></noscript>
+</div>
+</section>
+<section class="proof" aria-label="Verification results">
+<div><strong>3</strong><span>failure scenarios<br><small>Race, lost response, worker crash</small></span></div>
+<div><strong>60</strong><span>generated schedules<br><small>Property-based tests</small></span></div>
+<div><strong>49</strong><span>reachable states<br><small>Across 3 corrected finite TLC searches</small></span></div>
+<a class="proof-link" href="investigation.html#evidence">Read the results <span aria-hidden="true">↗</span></a>
+</section>
+<section class="below">
+<div><h2>What changed?</h2><p>Persist the intent and outbox together. Claim the work atomically. Reuse the operation key. Recover unknown outcomes before recording completion.</p><a href="investigation.html#protocol">Read the protocol</a></div>
+<div><h2>What does this establish?</h2><p>Finite model safety and observed behavior of a reference implementation with a controlled provider. It does not prove production-wide exactly-once delivery or liveness.</p><a href="investigation.html#evidence">Read the assumptions and limitations</a></div>
+</section>
+</main>
+<footer><span>Once, Maybe · Gabriel Spacki</span><a href="investigation.html">Full investigation</a><a href="evidence/source-index.html">Reproduce the experiments</a></footer>
+</body>
+</html>
